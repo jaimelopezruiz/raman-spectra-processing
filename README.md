@@ -90,7 +90,7 @@ recorded in `<name>_derived.json` two ways:
   TO-region peak areas, with a covariance-aware 1σ (correlations between
   overlapping peaks *within* a band are included; the D and TO bands are
   effectively independent — measured correlation ≈ 0). Validated against a
-  refit Monte Carlo on synthetic white-noise data (`tests/test_uncertainty_mc.py`; not real spectra).
+  refit Monte Carlo on synthetic white-noise data (`tests/test_uncertainty_mc.py`; not real spectra). Fit uncertainties are 1σ from the covariance of the converged fit. For some peaks the optimiser can converge to more than one solution depending on starting values (seen for the FTO width of Si 0.25 dpa / 750 °C); the quoted σ describes the spread within one solution, not across them.
 
 For the annealing series (χ vs temperature, report Figs 12/17), use
 `annealing_chi.py`, which integrates each spectrum and reports χ with a

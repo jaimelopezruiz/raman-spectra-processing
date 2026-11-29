@@ -23,7 +23,6 @@ Run:  .venv\\Scripts\\python.exe output/koyanagi_lo_digitise.py
 """
 import os
 import sys
-import zipfile
 
 import numpy as np
 from PIL import Image
@@ -32,7 +31,6 @@ sys.stdout.reconfigure(errors="replace")
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "output")
-DOCX = os.path.join(REPO, "Paper WIP Draft PREVIOUS with comments.docx")
 MEMBER = "word/media/image19.png"                 # = old Figure 18 (both panels)
 CACHE = os.path.join(OUT, "fig_18a_source_koyanagi.png")
 
@@ -48,10 +46,20 @@ LEGEND_BOX = dict(x0=185, x1=440, y1=128)
 
 
 def cached_raster():
+    """The old Figure 18 raster. The cache is the ONLY surviving source.
+
+    It came from "Paper WIP Draft PREVIOUS with comments.docx", which no longer
+    exists — the drafts have since been renamed and that superseded version is
+    gone. No other document on hand embeds `word/media/image19.png` (the
+    2026-07-29 backup has 17 media items and no image19), so there is nothing to
+    re-extract from: this script cannot rerun without the cached PNG.
+    """
     if not os.path.exists(CACHE):
-        with zipfile.ZipFile(DOCX) as z, open(CACHE, "wb") as fh:
-            fh.write(z.read(MEMBER))
-        print(f"[cache] extracted {MEMBER} -> {CACHE}")
+        raise FileNotFoundError(
+            f"{CACHE} is missing and cannot be regenerated: its source document "
+            f"('Paper WIP Draft PREVIOUS with comments.docx') no longer exists. "
+            f"The digitised result is recorded in paper-tracker.md (C18): "
+            f"Koyanagi slope 0.0666 cm-1/degC, intercept 904.8 cm-1.")
     return np.asarray(Image.open(CACHE).convert("RGB")).astype(int)
 
 
