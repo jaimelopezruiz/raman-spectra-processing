@@ -25,6 +25,7 @@ import matplotlib.pyplot as plt
 from PIL import Image
 
 sys.stdout.reconfigure(errors="replace")
+from submission_export import SUBMISSION, export_fig
 
 OUT = "output"
 SRC = os.path.join("data", "figure_sources", "fig2_source_image2.png")
@@ -53,27 +54,62 @@ for x_frac, letter in [(0.012, "(a)"), (A.shape[1] / canvas.shape[1] + 0.012, "(
                 va="top", fontsize=13, weight="bold",
                 bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
 p1 = os.path.join(OUT, "fig_2_ab.png")
-fig.savefig(p1, dpi=DPI)
+if not SUBMISSION:
+    fig.savefig(p1, dpi=DPI)
 plt.close(fig)
 
 # ---- part 2: (c) Au, matching style ----
+C_ADJUST = dict(left=0.13, right=0.97, top=0.90, bottom=0.16)
+
+
+def draw_au(axc):
+    d = pd.read_csv(AU_CSV, header=None).to_numpy(float)
+    axc.plot(d[:, 0] / 1000.0, d[:, 1], color="black", lw=1.3, label="Total")
+    axc.set_xlim(0, 1.6)
+    axc.set_ylim(0, 8.2)
+    axc.set_xticks(np.arange(0, 1.61, 0.2))   # 0.2 steps, matching (a)/(b)
+    axc.set_xticklabels([f"{t:.1f}" for t in np.arange(0, 1.61, 0.2)])
+    axc.set_xlabel("Depth (μm)", fontsize=11)
+    axc.set_ylabel("DPA", fontsize=11)
+    axc.set_title("Gold into SiC dpa", fontsize=11, pad=6)
+    axc.spines["top"].set_visible(False)
+    axc.spines["right"].set_visible(False)
+    axc.tick_params(axis="both", labelsize=9, direction="out", top=False, right=False)
+    axc.legend(fontsize=9, frameon=False, loc="upper right")
+    axc.annotate("(c)", xy=(0.02, 1.10), xycoords="axes fraction", ha="left", va="top",
+                 fontsize=13, weight="bold", annotation_clip=False)
+
+
+if SUBMISSION:
+    # C34: ONE Figure 2 (the doc's was two images joined by hand, with a black
+    # strip left over from the old raster along the top of (a)/(b)). (a)/(b) are
+    # still the cached manuscript raster — the Ne/Si SRIM runs are not ours, so
+    # they cannot be redrawn — and are embedded at native resolution; (c) is
+    # vector. Same pixel geometry as the two published images, side by side.
+    GAP_C = 14
+    W = canvas.shape[1] + GAP_C + 519
+    H = 480
+    fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI)
+    axab = fig.add_axes([0, 1 - ph / H, canvas.shape[1] / W, ph / H])
+    axab.imshow(canvas, interpolation="lanczos")
+    axab.set_axis_off()
+    for x_frac, letter in [(0.012, "(a)"), (A.shape[1] / canvas.shape[1] + 0.012, "(b)")]:
+        axab.annotate(letter, xy=(x_frac, 0.985), xycoords="axes fraction", ha="left",
+                      va="top", fontsize=13, weight="bold",
+                      bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
+    x0 = (canvas.shape[1] + GAP_C) / W
+    wc = 519 / W
+    axc = fig.add_axes([x0 + C_ADJUST["left"] * wc, C_ADJUST["bottom"],
+                        (C_ADJUST["right"] - C_ADJUST["left"]) * wc,
+                        C_ADJUST["top"] - C_ADJUST["bottom"]])
+    draw_au(axc)
+    export_fig(fig, "Figure_2")
+    plt.close(fig)
+    sys.exit(0)
+
 fig, axc = plt.subplots(figsize=(519 / DPI, 480 / DPI), dpi=DPI)
-fig.subplots_adjust(left=0.13, right=0.97, top=0.90, bottom=0.16)
-d = pd.read_csv(AU_CSV, header=None).to_numpy(float)
-axc.plot(d[:, 0] / 1000.0, d[:, 1], color="black", lw=1.3, label="Total")
-axc.set_xlim(0, 1.6)
-axc.set_ylim(0, 8.2)
-axc.set_xticks(np.arange(0, 1.61, 0.2))   # 0.2 steps, matching (a)/(b)
-axc.set_xticklabels([f"{t:.1f}" for t in np.arange(0, 1.61, 0.2)])
-axc.set_xlabel("Depth (μm)", fontsize=11)
-axc.set_ylabel("DPA", fontsize=11)
-axc.set_title("Gold into SiC dpa", fontsize=11, pad=6)
-axc.spines["top"].set_visible(False)
-axc.spines["right"].set_visible(False)
-axc.tick_params(axis="both", labelsize=9, direction="out", top=False, right=False)
-axc.legend(fontsize=9, frameon=False, loc="upper right")
-axc.annotate("(c)", xy=(0.02, 1.10), xycoords="axes fraction", ha="left", va="top",
-             fontsize=13, weight="bold", annotation_clip=False)
+fig.subplots_adjust(**C_ADJUST)
+draw_au(axc)
 p2 = os.path.join(OUT, "fig_2_c_au.png")
 fig.savefig(p2, dpi=DPI)
 plt.close(fig)

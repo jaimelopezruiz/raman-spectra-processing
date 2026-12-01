@@ -350,6 +350,13 @@ python regenerate_all.py           # every figure, table and CSV, in dependency 
 python regenerate_all.py --list    # just print the steps
 ```
 
+The driver's last steps also write `output/submission/`: each figure as a
+600 dpi TIFF at its journal print width, plus a vector PDF with embedded fonts
+for the matplotlib figures. Each generator does this when run with
+`--submission`, without touching its normal PNG. Figures with no data-driven
+generator here are converted at their native resolution, never upsampled, and
+`output/make_submission_rasters.py` reports any figure whose source is missing.
+
 The scripts in `output/` are not independent — `make_sm3_table.py` reads the
 per-spectrum CSVs that `main.py` writes, and `make_figures.py` reads the χ
 tables that `annealing_chi.py` and `output/make_au_chi_rt.py` write — so run

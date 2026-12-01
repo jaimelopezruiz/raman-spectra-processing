@@ -19,6 +19,13 @@ the data behind them is not ours to distribute (Fig 2 a/b) or is not in the
 repository (Fig 4, single-crystal spectra). Those two rasters are shipped in
 data/figure_sources/, so both figures still rebuild here without the .docx.
 
+SUBMISSION EXPORT (C34). The last steps write output/submission/: every
+manuscript and SM figure at 600 dpi at its print width (TIFF) plus a vector PDF
+for the matplotlib ones, and Table SM.1 in its printed layout. Figures 1, 5, 7
+and 8 have no data-driven generator here; make_submission_rasters.py converts
+whatever source is on disk at native resolution and reports a skip otherwise,
+so a clean clone gets Figures 2-4, 6, 9-11 and SM.1-SM.7.
+
 NOT INCLUDED (they need the manuscript .docx itself, which is not distributed):
   output/restore_published_figures.py recovery tool for output/ from the doc
   output/fig3_offsets_forensics.py    one-off forensics behind the Fig 4 caption
@@ -70,14 +77,26 @@ STEPS = (
          [PY, "cross_spectrum_ratios.py", "--pristine", "input/Unirradiated.csv"]
          + CROSS_ORDER + ["--out", "output/cross_ratios.csv"]),
         ("in-situ thermal shift", [PY, "output/thermal_shift.py"]),
-        ("Figures 3, 6, 10, 11 + SM.7, SM.8", [PY, "output/make_figures.py"]),
+        ("Figures 3, 6, 10, 11 + SM.6, SM.7", [PY, "output/make_figures.py"]),
         ("Figure 9 + SM.2-SM.5", [PY, "output/make_fig11_annealing.py"]),
         ("Figure 2", [PY, "output/make_fig2_row.py"]),
         ("Figure 4", [PY, "output/make_fig3_wide.py"]),
         ("Figure SM.1", [PY, "output/make_sm1_curvefits.py"]),
         ("Table SM.1", [PY, "output/make_sm3_table.py"]),
-        ("Figure SM.6", [PY, "output/make_sm4_srim.py"]),
+        ("SRIM profiles (old SM.6, dropped from the SM)", [PY, "output/make_sm4_srim.py"]),
         ("Fig 4 offsets forensics (audit)", [PY, "output/fig3_offsets_forensics.py"]),
+        # C34 submission export -> output/submission/ (600 dpi TIFF + vector
+        # PDF). Same generators in --submission mode; published PNGs untouched.
+        ("submission: Figures 3, 6, 10, 11 + SM.6, SM.7",
+         [PY, "output/make_figures.py", "--submission"]),
+        ("submission: Figure 9 + SM.2-SM.5",
+         [PY, "output/make_fig11_annealing.py", "--submission"]),
+        ("submission: Figure 2", [PY, "output/make_fig2_row.py", "--submission"]),
+        ("submission: Figure SM.1", [PY, "output/make_sm1_curvefits.py", "--submission"]),
+        ("submission: raster-only Figures 1, 4, 5, 7, 8",
+         [PY, "output/make_submission_rasters.py"]),
+        ("submission: Table SM.1",
+         [PY, "output/make_sm3_table.py", "--out", "output/submission/Table_SM1.csv"]),
     ]
 )
 

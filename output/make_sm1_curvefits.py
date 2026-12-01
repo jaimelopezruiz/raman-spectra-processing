@@ -28,6 +28,7 @@ from preprocessing import preprocess
 from curve_fitting import fit_peaks_regionwise
 from config import load_sample_config, find_matching_config
 from analysis_plotting import apply_pub_style, PUB_DPI
+from submission_export import SUBMISSION, export_fig
 
 OUT = "output"
 TOL = ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB"]
@@ -100,6 +101,10 @@ for i, (label, path) in enumerate(SAMPLES):
     ax_res.set_xlabel("Raman shift (cm$^{-1}$)" if i == len(SAMPLES) - 1 else "",
                       fontsize=12)
 
+if SUBMISSION:        # C34: print-resolution export only, no PNG
+    export_fig(fig, "Figure_SM1")
+    plt.close(fig)
+    sys.exit(0)
 out_path = os.path.join(OUT, "fig_SM1_curvefits.png")
 fig.savefig(out_path, bbox_inches="tight", dpi=PUB_DPI)
 plt.close(fig)

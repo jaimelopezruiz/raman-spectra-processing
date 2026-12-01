@@ -27,6 +27,20 @@ from derived_quantities import (chi_integrated, lo_band_position,
                                 line_through_two_points, STRESS_COEFF_6H, STRAIN_COEFF_6H)
 from cross_spectrum_ratios import crystallinity_index
 from analysis_plotting import apply_pub_style, PUB_DPI
+from submission_export import SUBMISSION, export_fig
+
+# --submission (C34): published PNG name -> manuscript figure. In that mode the
+# figures below go to output/submission/ at print resolution and no PNG is
+# written; figures not listed are skipped. CSVs are written either way
+# (byte-identical: nothing that feeds them changes).
+SUBMISSION_MAP = {
+    "fig_survey_overlay.png": "Figure_3",
+    "fig_6_fwhm_lo.png": "Figure_6",
+    "fig_annealing_chi_vs_T.png": "Figure_10",
+    "fig_stress_map.png": "Figure_11",
+    "fig_survey_chi.png": "Figure_SM6",
+    "fig_crystallinity.png": "Figure_SM7",
+}
 
 OUT = "output"
 os.makedirs(OUT, exist_ok=True)
@@ -60,6 +74,11 @@ def fit_survey(path):
 
 
 def savefig(fig, name):
+    if SUBMISSION:
+        if name in SUBMISSION_MAP:
+            export_fig(fig, SUBMISSION_MAP[name])
+        plt.close(fig)
+        return
     p = os.path.join(OUT, name)
     fig.savefig(p, bbox_inches="tight", dpi=PUB_DPI)
     plt.close(fig)
@@ -107,6 +126,9 @@ def savefig_exact(fig, name, target, tol=1):
             break
         fig.set_size_inches(fig.get_size_inches() * np.array(
             [target[0] / w, target[1] / h]))
+    if SUBMISSION:            # same solved figsize = same layout, higher dpi
+        savefig(fig, name)
+        return
     buf.seek(0)
     img = Image.open(buf).convert("RGB")
     if img.size != tuple(target):
@@ -290,7 +312,8 @@ def chi_panel(ax, csv, label):
                 ms=5, lw=1, label="χ (integrated) ± baseline band")
     dup = ann[ann.duplicated("temp_C", keep=False)]
     ax.scatter(dup["temp_C"], dup["chi"], facecolors="none", edgecolors=TOL[1], s=90,
-               lw=1.3, label="repeat-spot scatter (D5)")
+               lw=1.3, label=("repeat-spot scatter" if SUBMISSION
+                              else "repeat-spot scatter (D5)"))
     apply_pub_style(ax, xlabel="Annealing temperature (°C)",
                     ylabel="χ  (integrated  A$_D$/A$_{TO}$)")
     ax.annotate(label, xy=(0.02, 0.98), xycoords="axes fraction", ha="left", va="top",
@@ -428,7 +451,11 @@ SURVEY_BANDS = [("Si-Si", 170.0, 320.0), ("Si-Si", 480.0, 595.0),
 # Crystalline-SiC features, labelled on the bottom (unirradiated) trace.
 # (text, x, horizontal alignment, y offset from the local trace maximum)
 SURVEY_FEATURES = [("FTA", 215.0, "center", 0.05),
-                   ("Crystalline SiC", 555.0, "center", 0.05),
+                   # the 520 cm-1 peak is crystalline Si; the published PNG
+                   # keeps the old text (decision 9), the submission export
+                   # carries the fix (C34)
+                   ("Crystalline Si" if SUBMISSION else "Crystalline SiC",
+                    555.0, "center", 0.05),
                    ("FTO", 805.0, "left", -0.13),
                    ("FLO", 975.0, "left", 0.04),
                    ("2$^{nd}$ Order SiC", 1520.0, "center", 0.05)]
@@ -473,6 +500,9 @@ def survey_overlay(name="fig_survey_overlay.png"):
     ax.tick_params(axis="both", labelsize=12)
     ax.xaxis.label.set_size(14)
     ax.yaxis.label.set_size(14)
+    if SUBMISSION:
+        savefig(fig, name)
+        return
     p = os.path.join(OUT, name)
     fig.savefig(p, bbox_inches="tight", dpi=PUB_DPI)
     plt.close(fig)

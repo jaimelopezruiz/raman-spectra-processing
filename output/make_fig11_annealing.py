@@ -57,6 +57,17 @@ sys.stdout.reconfigure(errors="replace")
 
 from preprocessing import preprocess
 from analysis_plotting import apply_pub_style, PUB_DPI
+from submission_export import SUBMISSION, export_fig
+
+# --submission (C34): published PNG name -> manuscript figure; in that mode these
+# go to output/submission/ at print resolution and nothing else is written
+SUBMISSION_MAP = {
+    "fig_9_annealing_4panel.png": "Figure_9",
+    "fig_SM_annealing_overlay_au_full.png": "Figure_SM2",
+    "fig_SM_annealing_overlay_ne_full.png": "Figure_SM3",
+    "fig_SM_annealing_overlay_si300_full.png": "Figure_SM4",
+    "fig_SM_annealing_overlay_si750_full.png": "Figure_SM5",
+}
 from annealing_series import (SERIES, index_series, stage_order, stage_label,
                               usable_spectra)
 
@@ -151,6 +162,11 @@ def draw_overlay(ax, ent, trace_fs=11):
 
 
 def savefig(fig, name):
+    if SUBMISSION:
+        if name in SUBMISSION_MAP:
+            export_fig(fig, SUBMISSION_MAP[name])
+        plt.close(fig)
+        return
     p = os.path.join(OUT, name)
     fig.savefig(p, bbox_inches="tight", dpi=PUB_DPI)
     plt.close(fig)
