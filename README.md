@@ -327,7 +327,7 @@ width bound. The Voigt and pseudo-Voigt profiles have no such singularity.
 `input/` contains the measured spectra: per-sample survey spectra
 (`<n> <ion> <temp> <dose>.csv`) and the in-situ annealing series under
 `input/Annealing/` (WITec exports with `[Data]` section markers are parsed
-automatically), including the Au-implanted single-crystal series
+automatically), including the Au-implanted sintered polycrystalline 6H-SiC series
 (`Au 2.5e15 RT`, wavelength-axis exports). Microscope images (.czi/.bmp/.png)
 acquired alongside the spectra are kept locally but not tracked in git;
 contact the authors for the full imaging dataset. `params/*.xlsx` hold the
